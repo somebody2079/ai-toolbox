@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type Page = "home" | "pdf" | "markdown" | "image" | "todo";
+type Page = "home" | "markdown" | "image" | "todo" | "json" | "textstats" | "base64" | "color" | "password" | "tournament";
 
 interface AppStore {
   activePage: Page;

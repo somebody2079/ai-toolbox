@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import GlassCard from "./GlassCard";
 import {
   ImageIcon,
@@ -86,6 +86,13 @@ export default function ImageTool() {
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (originalPreview) URL.revokeObjectURL(originalPreview);
+      if (compressed?.preview) URL.revokeObjectURL(compressed.preview);
+    };
+  }, [originalPreview, compressed?.preview]);
+
   const handleFile = useCallback((file: File) => {
     const validTypes = ["image/png", "image/jpeg", "image/webp"];
     if (!validTypes.includes(file.type)) {
@@ -147,11 +154,13 @@ export default function ImageTool() {
   }, [compressed, originalFile]);
 
   const handleReset = useCallback(() => {
+    if (originalPreview) URL.revokeObjectURL(originalPreview);
+    if (compressed?.preview) URL.revokeObjectURL(compressed.preview);
     setOriginalFile(null);
     setOriginalPreview("");
     setCompressed(null);
     setError("");
-  }, []);
+  }, [originalPreview, compressed?.preview]);
 
   const savedPercent = compressed
     ? Math.round(

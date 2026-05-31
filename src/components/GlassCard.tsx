@@ -15,7 +15,7 @@ export default function GlassCard({
   delay = 0,
 }: GlassCardProps) {
   const variantClass = {
-    light: "glass-light",
+    light: "glass",
     default: "glass",
     heavy: "glass-heavy",
   }[variant];

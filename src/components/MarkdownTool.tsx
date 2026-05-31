@@ -119,15 +119,13 @@ function parseMarkdownToDocxChildren(md: string) {
     }
 
     // Bold
-    const boldRegex = /\*\*(.+?)\*\*/g;
+    // \*\*(.+?)\*\*
     // Italic
-    const italicRegex = /\*(.+?)\*/g;
+    // \*(.+?)\*
     // Inline code
-    const codeRegex = /`(.+?)`/g;
+    // `(.+?)`
 
     const runs: TextRun[] = [];
-    let remaining = line;
-    let lastEnd = 0;
 
     const allMatches: { start: number; end: number; type: "bold" | "italic" | "code"; text: string }[] = [];
 
@@ -188,21 +186,22 @@ export default function MarkdownTool() {
 
   const handleExport = useCallback(async () => {
     setIsExporting(true);
+    let url: string | null = null;
     try {
       const children = parseMarkdownToDocxChildren(markdown);
       const doc = new Document({
         sections: [{ properties: {}, children }],
       });
       const blob = await Packer.toBlob(doc);
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "converted.docx";
       a.click();
-      URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Export failed:", err);
     } finally {
+      if (url) URL.revokeObjectURL(url);
       setIsExporting(false);
     }
   }, [markdown]);

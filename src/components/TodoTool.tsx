@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import GlassCard from "./GlassCard";
 import { useTodoStore, type TodoItem } from "../stores/todoStore";
 import {
@@ -6,7 +6,6 @@ import {
   Trash2,
   Pencil,
   X,
-  Check,
   ListTodo,
   Flag,
   Filter,
@@ -28,6 +27,19 @@ function TodoInput() {
   const [priority, setPriority] = useState<TodoItem["priority"]>("medium");
   const [showCategory, setShowCategory] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (categoryRef.current && !categoryRef.current.contains(e.target as Node)) {
+        setShowCategory(false);
+      }
+    }
+    if (showCategory) {
+      document.addEventListener("mousedown", handleClick);
+      return () => document.removeEventListener("mousedown", handleClick);
+    }
+  }, [showCategory]);
 
   const handleAdd = useCallback(() => {
     if (!text.trim()) return;
@@ -59,7 +71,7 @@ function TodoInput() {
 
       <div className="flex items-center gap-2 flex-wrap">
         {/* Category Selector */}
-        <div className="relative">
+        <div className="relative" ref={categoryRef}>
           <button
             onClick={() => setShowCategory(!showCategory)}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs bg-white/5 text-slate-400 hover:text-white transition-colors"
